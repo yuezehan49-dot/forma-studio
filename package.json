@@ -1,0 +1,14 @@
+{
+  "name": "forma-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline canvas editor for multi-SKU product images and batch exports",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

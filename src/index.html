@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>Forma Studio · 商品场景工作台</title>
+<style>%%%style%%%</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" id="bloom"></g></svg>Forma <span>Studio</span></div>
+  <div class="vr"></div>
+  <button data-do="project" class="project"><span id="project"></span><i data-icon="ChevronDown"></i></button>
+  <span id="saved"></span>
+  <div class="spacer"></div>
+  <button class="headerButton" data-do="queue" title="任务队列"><i data-icon="ListTodo"></i><span>任务队列</span><strong id="taskCount" hidden></strong></button>
+  <button class="dark" data-do="export"><i data-icon="Download"></i>导出</button>
+</header>
+<main>
+  <aside id="left">
+    <div class="assets">
+      <div class="heading">商品素材<span id="assetCount" class="count"></span><span class="spacer"></span><button class="iconBtn" title="导入商品" data-do="import"><i data-icon="Plus"></i></button></div>
+      <div id="skus"></div>
+      <button class="import" data-do="import"><i data-icon="Upload"></i>导入商品</button>
+      <input id="file" type="file" multiple hidden accept="image/png,image/webp,image/jpeg">
+    </div>
+    <div class="layers">
+      <div class="heading">图层<span class="spacer"></span><button class="iconBtn" title="添加或编辑文字" data-do="type"><i data-icon="SquarePlus"></i></button></div>
+      <div id="layers"></div>
+    </div>
+    <div class="bottomLeft">
+      <button data-do="device" id="device"></button>
+      <button data-do="help" class="help"><i data-icon="CircleHelp"></i>原型说明与快捷键</button>
+    </div>
+  </aside>
+  <section class="center">
+    <div id="workspace">
+      <div id="view">
+        <div id="board"><div class="boardTitle"><i data-icon="Frame"></i><span id="artName"></span><span class="spacer"></span><span id="dimension"></span></div><canvas id="art" aria-label="商品画布，拖动商品或文字可改变位置"></canvas><div id="compareLabel" hidden>原始商品</div></div>
+      </div>
+      <div class="toolbar float" id="tools">
+        <button data-do="pointer" title="选择与移动 (V)"><i data-icon="MousePointer2"></i></button>
+        <button data-do="pan" title="平移画布 (H)"><i data-icon="Hand"></i></button>
+        <button data-do="type" title="添加或编辑文字 (T)"><i data-icon="Type"></i></button>
+        <div class="vr"></div>
+        <button data-do="undo" title="撤销 (⌘/Ctrl Z)"><i data-icon="Undo2"></i></button>
+        <button data-do="redo" title="重做 (⇧ ⌘/Ctrl Z)"><i data-icon="Redo2"></i></button>
+      </div>
+      <div class="viewControls">
+        <button class="float" data-do="compare" title="切换原图 (B)"><i data-icon="Columns2"></i><span>对比原图</span></button>
+        <div class="float"><button title="缩小" data-do="less"><i data-icon="Minus"></i></button><button data-do="fit" id="zoom" title="适应窗口"></button><button title="放大" data-do="more"><i data-icon="Plus"></i></button><div class="vr"></div><button title="适应窗口 (0)" data-do="fit"><i data-icon="Scan"></i></button></div>
+      </div>
+    </div>
+    <div class="film">
+      <div class="heading">版本记录<span id="versionCount" class="count"></span><span class="spacer"></span><button class="muted" data-do="gallery"><i data-icon="LayoutGrid"></i>查看全部</button></div>
+      <div id="versions"></div>
+    </div>
+  </section>
+  <aside id="right">
+    <nav><button data-do="sceneTab" class="active"><i data-icon="Sparkles"></i>AI 场景</button><button data-do="editTab"><i data-icon="SlidersHorizontal"></i>画布调整</button></nav>
+    <div id="scenePanel" class="panel">
+      <div class="group"><div class="heading">场景风格</div><div id="presets"></div></div>
+      <div class="group"><div class="heading">场景描述<span class="spacer"></span><button data-do="shuffle" class="muted" title="切换场景灵感"><i data-icon="Dices"></i>换一换</button></div>
+        <div class="textbox"><textarea id="prompt" maxlength="200" spellcheck="false" placeholder="描述光线、环境与氛围…"></textarea><div class="promptFoot"><span id="limit"></span></div></div>
+      </div>
+      <div class="group"><div class="heading">画幅比例</div><div id="ratios"></div></div>
+      <div class="group amount"><div class="heading">生成数量</div><div class="counter"><button data-do="dec" title="减少数量"><i data-icon="Minus"></i></button><span id="copies"></span><button title="增加数量" data-do="inc"><i data-icon="Plus"></i></button></div></div>
+    </div>
+    <div id="editPanel" class="panel" hidden></div>
+    <div id="generateFooter">
+      <button class="primary" data-do="generate"><i data-icon="Sparkles"></i>生成场景</button>
+      <button data-do="help" id="demoNote"><i data-icon="Info"></i>本地演示 · 使用预置素材模拟生成</button>
+    </div>
+    <div id="editFooter" hidden><button class="dark" data-do="snapshot"><i data-icon="SquarePlus"></i>存为新版本</button><div class="smallNote">构图调整对所有 SKU 生效</div></div>
+  </aside>
+</main>
+<div id="shade" hidden><section role="dialog" aria-modal="true" id="dialog"></section></div>
+<div id="toast" role="status" hidden></div>
+<!--
+%%%licenses%%%
+-->
+<script>
+const icons=%%%icons%%%, productsSrc="%%%products%%%",sceneSrc="%%%scenes%%%";
+%%%zip%%%
+%%%app%%%
+</script>
+</body>
+</html>
