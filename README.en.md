@@ -4,9 +4,11 @@
   <h1>Forma Studio · Product Image Editor</h1>
   <p>Compose one product shot, then export matching square and portrait images for every SKU.</p>
   <p><code>Vanilla JavaScript</code> · <code>Canvas 2D</code> · <code>IndexedDB</code> · <code>MIT</code></p>
+  <p><strong><a href="https://github.com/yuezehan49-dot/forma-studio/releases/download/v1.1.0/Forma-Studio.html">Download v1.1.0</a></strong> · <a href="https://github.com/yuezehan49-dot/forma-studio/releases/download/v1.1.0/Forma-Studio-1.1.0.zip">App, source and guides</a> · <a href="https://github.com/yuezehan49-dot/forma-studio/releases/tag/v1.1.0">Release notes</a></p>
   <p>
-    <strong><a href="https://github.com/yuezehan49-dot/forma-studio/releases/download/v1.0.0/Forma-Studio.html">Download v1.0.0</a></strong> ·
+    <strong><a href="#local-library">Local library</a></strong> ·
     <a href="#batch-export">Batch export</a> ·
+    <a href="#fine-tune-one-image">Fine-tune one image</a> ·
     <a href="#scenes-and-titles">Scenes and titles</a> ·
     <a href="#task-queue">Task queue</a> ·
     <a href="#build-from-source">Build from source</a>
@@ -15,9 +17,22 @@
 
 ![The summer sunscreen project in Forma Studio, with products on the left, a central canvas, scene controls on the right and saved versions below](docs/workspace.png)
 
-**Download `Forma-Studio.html` and double-click it to open the editor in your browser.** The file includes the sample products, scenes and code. It runs offline without installation or API keys. The interface is in Simplified Chinese, so this guide includes the labels you’ll see on screen.
+**Open the editor** · Download `Forma-Studio.html` and double-click it. If you downloaded the full ZIP, extract it and open `dist/Forma-Studio.html`. No installation or API key is required. The interface is in Simplified Chinese, and the instructions below include the original button labels.
 
-Forma Studio is an interactive prototype. Your browser handles compositing, draft storage and image exports locally. The **AI 场景** panel matches keywords to four built-in backgrounds and varies the crop and color. The prototype simulates device authorization, GPU memory readings and inference times. It includes no model runtime or automatic background removal.
+Your browser handles search, compositing, drafts and exports locally. **AI 场景** (AI scenes) matches keywords to four preset backgrounds and varies the crop and color. The prototype simulates image generation, device authorization, memory readings and inference times. It includes no image model or automatic background removal.
+
+> **Try it first** · Select **导出** (Export) and **方图 + 竖图** (Square + portrait). Click the mint portrait, adjust its size and select **应用微调** (Apply). Only one of the six previews should change.
+
+## Local library
+
+1. Click **资料库** (Library) in the top bar and search for `防晒 海岸` (sunscreen, coast). Select **夏日防晒 · 视觉规范** (Summer sunscreen guidelines), then **查看参考与建议** (Review sources and suggestion).
+2. Check **参考来源** (Sources). With the built-in samples, the coast guidelines and Sunny Coast version are checked. The rainforest entry stays unchecked. Adjust the sources, edit the suggested text, then select **填入场景描述** (Use as scene description). The current image stays in place. Click **生成场景** to queue new variations.
+3. To reuse a layout directly, choose **历史构图** (Past layouts), pick a version and click **复用构图** (Reuse layout). The selected product stays the same. Undo to return.
+4. Click **添加资料** (Add reference) and choose **品牌规范** (Brand guidelines) or **商品资料** (Product notes). Paste text or import a UTF-8 TXT or MD file, up to 20,000 characters per entry. Click **保存资料** (Save). You can now search, edit or delete the entry.
+
+![The search for sunscreen and coast returns a brand guideline and a saved layout. The selected excerpts appear below the editable suggestion.](docs/sources.png)
+
+**Search and optional model support** · The library searches titles, categories and passages locally, including adjacent pairs of Chinese characters. You can review up to three sources. By default the editor assembles excerpts and preserves manual edits when you change the selection. **本地模型改写** (Rewrite locally) appears only when the browser already has a usable on-device language model. It uses the checked excerpts on request. The editor never downloads a model or calls a cloud service. Check the wording against the sources before applying it.
 
 ## Batch export
 
@@ -29,15 +44,25 @@ Start with the built-in summer sunscreen project (夏日防晒系列). These thr
 
 1. In **版本记录** (Version history) below the canvas, select **V1 · 晴日海岸** (Sunny Coast). Click each product on the left to check its placement.
 2. Click **导出** (Export) in the upper right. Select **日光橙** (Sun Orange), **奶油白** (Cream White) and **薄荷青** (Mint).
-3. Under **输出画幅** (Output sizes), select only **1:1** and **3:4**. Choose **JPG** under **文件格式** (File format), then click **导出 6 张** (Export 6 images).
+3. Click **方图 + 竖图** (Square + portrait) to select **1:1** and **3:4**. Choose **JPG** under **文件格式** (File format), check all six previews, then click **导出 6 张** (Export 6 images).
 
 <p align="center">
-  <img src="docs/export.png" width="510" alt="The export dialog with three products, two aspect ratios and JPG selected">
+  <img src="docs/export.png" width="900" alt="The export dialog with three products, two aspect ratios and JPG selected">
 </p>
 
 Unzip `夏日防晒系列_6张.zip`. Each product has a 1024 × 1024 square and a 960 × 1280 portrait. The two mint files are `SKU-03_薄荷青_1024x1024.jpg` and `SKU-03_薄荷青_960x1280.jpg`.
 
 > **How many files will I get?** Multiply the number of products by the number of output sizes. **生成数量** controls how many scene variations you request. You can export the current layout immediately.
+
+## Fine-tune one image
+
+To enlarge the mint bottle in the portrait only, click the **薄荷青 3:4** preview. Set **商品高度** (Product height) to 70%, drag the bottle into place and click **应用微调** (Apply). The preview gains an **已微调** (Adjusted) badge. The other five images and main canvas stay unchanged.
+
+![Adjusting the product height, position and shadow for the mint portrait](docs/refine.png)
+
+- If the title is visible, drag it or adjust its font size. Click **取消** (Cancel) to discard pending edits.
+- Choose **恢复画布构图** (Reset to canvas layout), then **应用微调** to clear this image’s overrides.
+- Applied adjustments travel with the draft. Undo on the main canvas or use **存为新版本** (Save as new version) to keep a snapshot. Each version restores its own adjustments.
 
 ## Scenes and titles
 
@@ -98,13 +123,15 @@ npm test
 npm run build
 ```
 
-The tests check embedded assets, script syntax, ZIP integrity and UTF-8 filenames. Open `dist/Forma-Studio.html` in a browser after the build. [src/index.html](src/index.html) is the build template. Rebuild after editing the source.
+The tests check embedded assets, syntax, ZIP integrity, UTF-8 filenames, search ranking, individual adjustments and local model availability handling. Open `dist/Forma-Studio.html` in a browser after the build. [src/index.html](src/index.html) is the build template. Rebuild after editing the source.
 
 | Files | Purpose |
 | --- | --- |
 | [src/app.js](src/app.js) · [src/style.css](src/style.css) | Canvas, layers, queue, version history, drafts and responsive layout |
+| [src/library.js](src/library.js) · [src/workflows.js](src/workflows.js) | Notes, search, source selection and optional local rewriting |
+| [src/proof.js](src/proof.js) · [src/studio.css](src/studio.css) | Batch preview, individual adjustments, exports and layout |
 | [src/assets/](src/assets/) · [src/zip.js](src/zip.js) | Sample products and backgrounds, in-browser ZIP packaging |
-| [scripts/build.mjs](scripts/build.mjs) · [test/studio.test.mjs](test/studio.test.mjs) | Single-file build and automated tests |
+| [scripts/build.mjs](scripts/build.mjs) · [test/studio.test.mjs](test/studio.test.mjs) · [test/workflows.test.mjs](test/workflows.test.mjs) | Single-file build and automated tests |
 
 ## License and assets
 

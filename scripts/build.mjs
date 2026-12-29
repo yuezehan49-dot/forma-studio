@@ -10,12 +10,15 @@ const png = (file) =>
 // Bundle only these explicit inputs. The result works directly from disk.
 export function renderApp() {
   const blocks = {
-    style: read("src/style.css"),
+    style: read("src/style.css") + "\n" + read("src/studio.css"),
     licenses: read("LICENSE") + "\n" + read("THIRD_PARTY_NOTICES.txt"),
     icons: JSON.stringify(JSON.parse(read("src/icons.json"))),
     products: png("products.png"),
     scenes: png("scenes.png"),
     zip: read("src/zip.js"),
+    workflows: read("src/workflows.js"),
+    proof: read("src/proof.js"),
+    library: read("src/library.js"),
     app: read("src/app.js"),
   };
   return read("src/index.html").replace(/%%%([a-z]+)%%%/g, (_, key) => {

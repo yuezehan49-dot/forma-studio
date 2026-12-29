@@ -4,9 +4,11 @@
   <h1>Forma Studio · 商品图工作台</h1>
   <p>给一款商品调好构图，整组 SKU 就能用同一套布景导出方图和竖图。</p>
   <p><code>原生 JavaScript</code> · <code>Canvas 2D</code> · <code>IndexedDB</code> · <code>MIT</code></p>
+  <p><strong><a href="https://github.com/yuezehan49-dot/forma-studio/releases/download/v1.1.0/Forma-Studio.html">下载 1.1.0 离线版</a></strong> · <a href="https://github.com/yuezehan49-dot/forma-studio/releases/download/v1.1.0/Forma-Studio-1.1.0.zip">完整包与图文教程</a> · <a href="https://github.com/yuezehan49-dot/forma-studio/releases/tag/v1.1.0">更新说明</a></p>
   <p>
-    <strong><a href="https://github.com/yuezehan49-dot/forma-studio/releases/download/v1.0.0/Forma-Studio.html">下载离线版 v1.0.0</a></strong> ·
+    <strong><a href="#本地资料库">本地资料库</a></strong> ·
     <a href="#批量导出">批量导出</a> ·
+    <a href="#单张微调">单张微调</a> ·
     <a href="#换景与排版">换景与排版</a> ·
     <a href="#任务队列">任务队列</a> ·
     <a href="#从源码构建">从源码构建</a>
@@ -15,9 +17,22 @@
 
 ![Forma Studio 的夏日防晒系列。左侧切换商品，中间调整构图，右侧选择场景与画幅，底部保留历史版本](docs/workspace.png)
 
-**下载后，双击 `Forma-Studio.html` 即可在浏览器里使用。** 文件内含示例商品、场景和全部代码，无需联网、安装依赖或配置密钥。
+**打开工作台**　下载 `Forma-Studio.html` 后双击打开。使用完整包时，先解压，再打开 `dist/Forma-Studio.html`。无需安装依赖、联网或配置密钥。
 
-这是一个离线交互原型。画布合成、草稿保存和图片导出都在本机完成。「AI 场景」通过关键词匹配、裁切和调色组合四套预置背景。设备授权、显存读数和推理耗时均为模拟，当前版本不含模型推理或自动抠图。
+这是一个离线交互原型。资料检索、画布合成、草稿保存和图片导出都在本地完成。**AI 场景** 用关键词匹配四套预置背景，再裁切和调色。图片生成、设备授权、显存与耗时均为模拟，未集成图像模型或自动抠图。
+
+> **第一次试用**　点击 **导出**，选择 **方图 + 竖图**。点开薄荷青竖图，调整商品高度，再点 **应用微调**。六张预览中应该只有这一张发生变化。
+
+## 本地资料库
+
+1. 在顶栏点击 **资料库**，搜索「防晒 海岸」。选择 **夏日防晒 · 视觉规范**，点击 **查看参考与建议**。
+2. 检查 **参考来源**。在内置示例中，默认勾选海岸规范和晴日海岸构图，雨林资料保持未选。可更改来源、改写建议，再点 **填入场景描述**。主画布会保留原样，点击 **生成场景** 后才提交新候选。
+3. 需要直接沿用版式时，选择 **历史构图**，点击一条记录并 **复用构图**。当前商品不变，可用撤销返回。
+4. 点 **添加资料**，选择 **品牌规范** 或 **商品资料**，粘贴正文或导入 UTF-8 编码的 TXT、MD 文件。每条最多 20,000 字。点 **保存资料** 后即可搜索，也可编辑或删除。
+
+![搜索防晒和海岸，勾选品牌规范与历史版本，核对出处并编辑场景建议](docs/sources.png)
+
+**检索与模型**　按标题、类别和正文片段进行本地关键词检索，中文支持相邻双字匹配。最多列出三条参考来源。默认建议从资料中摘录，切换来源时会保留手动编辑。浏览器已经提供可用的本机语言模型时，才会出现 **本地模型改写**，按需用勾选的资料生成建议。应用不下载模型，也不调用云端服务。使用前请核对原文。
 
 ## 批量导出
 
@@ -29,15 +44,25 @@
 
 1. 在底部 **版本记录** 选择 **V1 · 晴日海岸**。点左侧三款商品，检查每个瓶身的位置。
 2. 点击右上角 **导出**，勾选 **日光橙、奶油白、薄荷青** 三款商品。
-3. 在 **输出画幅** 只勾选 **1:1** 和 **3:4**，文件格式选 **JPG**。确认按钮显示 **导出 6 张**，点击下载。
+3. 点击 **方图 + 竖图** 一次选中 **1:1** 和 **3:4**，文件格式选 **JPG**。在预览区检查六张构图。确认按钮显示 **导出 6 张**，点击下载。
 
 <p align="center">
-  <img src="docs/export.png" width="510" alt="导出商品图窗口，已选 3 款商品、2 种画幅和 JPG 格式">
+  <img src="docs/export.png" width="900" alt="导出商品图窗口，已选 3 款商品、2 种画幅和 JPG 格式">
 </p>
 
 解压 `夏日防晒系列_6张.zip`，每款商品都有一张 1024 × 1024 的方图和一张 960 × 1280 的竖图。例如，薄荷青的两张图片分别是 `SKU-03_薄荷青_1024x1024.jpg` 和 `SKU-03_薄荷青_960x1280.jpg`。
 
 > **出图数量怎么计算？** 导出张数由勾选的商品数 × 画幅数决定。右侧「生成数量」只控制一次生成几个候选场景，使用现有布景可以直接导出。
+
+## 单张微调
+
+如果薄荷青的竖图需要把瓶身放大，点预览区的 **薄荷青 3:4**，把 **商品高度** 调到 70%，在图上拖动瓶身，再点 **应用微调**。这张图会标记为 **已微调**。其余五张图和主画布保持原样。
+
+![单张微调中调整薄荷青竖图的商品高度、位置和阴影](docs/refine.png)
+
+- 有标题时也可拖动文字、调整字号。点击 **取消** 放弃尚未应用的调整。
+- 点 **恢复画布构图**，再点 **应用微调**，即可移除该张的单独设置。
+- 应用的调整会随草稿保存。可回到主画布撤销，或点 **存为新版本** 保留整套设置。切换版本时会加载该版本自己的调整。
 
 ## 换景与排版
 
@@ -98,13 +123,15 @@ npm test
 npm run build
 ```
 
-测试会检查离线资源、脚本语法、ZIP 结构和中文文件名。构建成功后，用浏览器打开 `dist/Forma-Studio.html`。[src/index.html](src/index.html) 是构建模板，修改源码后需重新构建。
+测试会检查离线资源、脚本语法、ZIP 结构、中文文件名、检索排序、单张微调和模型调用条件。构建成功后，用浏览器打开 `dist/Forma-Studio.html`。[src/index.html](src/index.html) 是构建模板，修改源码后需重新构建。
 
 | 文件 | 用途 |
 | --- | --- |
 | [src/app.js](src/app.js) · [src/style.css](src/style.css) | 画布、图层、队列、版本、草稿与响应式布局 |
+| [src/library.js](src/library.js) · [src/workflows.js](src/workflows.js) | 资料管理、检索、参考筛选和可选本机改写 |
+| [src/proof.js](src/proof.js) · [src/studio.css](src/studio.css) | 成片预览、单张微调、导出与新版布局 |
 | [src/assets/](src/assets/) · [src/zip.js](src/zip.js) | 示例商品和场景图集、浏览器端 ZIP 打包 |
-| [scripts/build.mjs](scripts/build.mjs) · [test/studio.test.mjs](test/studio.test.mjs) | 单文件构建与自动化测试 |
+| [scripts/build.mjs](scripts/build.mjs) · [test/studio.test.mjs](test/studio.test.mjs) · [test/workflows.test.mjs](test/workflows.test.mjs) | 单文件构建与自动化测试 |
 
 ## 许可与素材
 

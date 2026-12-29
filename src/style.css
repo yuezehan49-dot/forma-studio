@@ -1104,8 +1104,7 @@ input[type="color"] {
   gap: 10px;
   justify-content: flex-end;
 }
-.dialogFooter small,
-.exportNotice {
+.dialogFooter small {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.7;
@@ -1189,9 +1188,7 @@ input[type="color"] {
 .jobControls {
   gap: 5px;
 }
-.gallery,
-.skuChecks,
-.sizeChecks {
+.gallery {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
@@ -1213,60 +1210,6 @@ input[type="color"] {
   padding: 8px 0;
   font-size: 12px;
 }
-.skuChecks {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.skuChecks,
-.sizeChecks {
-  margin: 12px 0 22px;
-}
-.skuChecks label,
-.sizeChecks label {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  border: 1px solid var(--line);
-  padding: 8px;
-  border-radius: 10px;
-  gap: 5px;
-  cursor: pointer;
-  position: relative;
-  font-size: 12px;
-}
-.skuChecks label:has(input:checked),
-.sizeChecks label:has(input:checked) {
-  background: #fff8f4;
-  border-color: #ff916c;
-}
-.skuChecks canvas,
-.sizeChecks canvas {
-  width: 100%;
-  height: 100px;
-  object-fit: contain;
-  border-radius: 5px;
-}
-.skuChecks span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-.skuChecks input,
-.sizeChecks input {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-}
-.sizeChecks canvas {
-  height: 80px;
-}
-.sizeChecks small {
-  color: var(--muted);
-  font-size: 11px;
-}
-.sizeChecks b {
-  font-weight: 580;
-}
 #formats {
   display: flex;
   border-radius: 8px;
@@ -1281,13 +1224,12 @@ input[type="color"] {
   height: 27px;
   border-radius: 6px;
 }
-#formats .active {
-  background: white;
+#formats [aria-pressed="true"] {
+  color: white;
+  background: var(--ink);
   box-shadow: 0 1px 5px #0001;
 }
-.exportNotice {
-  margin-top: 14px;
-}
+
 #totals {
   color: #757571;
 }
@@ -1536,19 +1478,13 @@ input[type="color"] {
   .dialogFooter {
     padding: 13px 15px;
   }
-  .skuChecks,
-  .sizeChecks,
   .gallery {
     gap: 8px;
   }
-  .sizeChecks,
   .gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .sizeChecks canvas,
-  .skuChecks canvas {
-    height: 75px;
-  }
+
   #toast {
     width: max-content;
     text-align: center;

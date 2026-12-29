@@ -87,6 +87,7 @@ const initial = () => ({
   vid: 1,
   jobs: [],
   paused: false,
+  notes: copy(demoNotes),
 });
 let state = initial(),
   backdrops,
@@ -128,6 +129,7 @@ async function openStore() {
   });
   if (prev) {
     state = prev;
+    state.notes ??= copy(demoNotes);
     for (let j of state.jobs)
       if (j.status === "running") {
         j.status = "waiting";
@@ -622,7 +624,10 @@ function jobAction(cmd, id) {
   queueDialog();
 }
 function dialog(type, title, body, foot = "", extra = "") {
+  stopModel();
   modal = type;
+  $("header").inert = $("main").inert = true;
+  $("#dialog").setAttribute("aria-label", title);
   $("#shade").hidden = false;
   let d = $("#dialog");
   d.className = extra;
@@ -630,6 +635,8 @@ function dialog(type, title, body, foot = "", extra = "") {
 }
 function closeDialog() {
   if (loading) return;
+  stopModel();
+  $("header").inert = $("main").inert = false;
   modal = "";
   $("#shade").hidden = true;
   $("#dialog").replaceChildren();
@@ -688,9 +695,10 @@ function gallery() {
 function help() {
   dialog(
     "help",
-    "关于这份原型",
-    `<div class="read"><h3>先定一张，再做一组</h3><p>选择场景风格，直接拖动商品，或在「画布调整」中修改阴影和文字。三个 SKU 共用一套构图。「导出」可以同时勾选多个商品和比例。</p>
- <h3>哪些操作是模拟的？</h3><p>页面在本地运行，未加载模型。生成会按海岸、柑橘、雨林、白棚等关键词匹配预置背景，用裁切和色调模拟候选，其他描述沿用所选风格。生成计时、主机授权和显存均为演示数据。</p>
+    "关于 Forma Studio 1.1",
+    `<div class="read"><h3>先定一张，再做一组</h3><p>选择场景风格，直接拖动商品，或在「画布调整」中修改阴影和文字。不同 SKU 共用一套构图。打开「导出」预览所有组合，点击成片可单独微调，应用后可撤销或存为新版本。</p>
+ <h3>本地资料库</h3><p>搜索品牌规范、商品资料或历史构图，添加文字或导入 TXT、MD 文件。场景建议默认摘录匹配原文。只有浏览器已有可用语言模型时才能选择本机改写，改写内容请核对。</p>
+ <h3>哪些操作是模拟的？</h3><p>场景图使用本地预置素材，不运行图片生成模型。生成会按海岸、柑橘、雨林、白棚等关键词匹配预置背景，用裁切和色调模拟候选，其他描述沿用所选风格。生成计时、主机授权和显存均为演示数据。</p>
  <p>导入支持透明 PNG、WebP 和 JPEG，保留原图背景，不自动抠图。合成、文字、版本、浏览器本地保存和导出可真实使用。清除浏览器数据或更换文件路径可能导致草稿不可用。</p>
  <h3>画布快捷键</h3><p>V 选择　 H 平移　 T 文字　 B 原图　 0 适应窗口<br>⌘ / Ctrl + Z 撤销　 ⇧ + ⌘ / Ctrl + Z 重做</p></div>`,
   );
@@ -759,81 +767,6 @@ async function importFiles(files) {
 function blobOf(c, type) {
   return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no()), type, 0.95));
 }
-function exportDialog() {
-  const body = `<div class="heading">选择商品<span class="spacer"></span><button class="muted" data-do="allSku">全选 / 取消</button></div>
- <div class="skuChecks">${items.map((_, i) => `<label><input type="checkbox" name="exportSku" value="${i}" ${(state.imports.length ? i === state.sku : true) ? "checked" : ""}><span>${esc(skuName(i))}</span></label>`).join("")}</div>
- <div class="heading">输出画幅</div><div class="sizeChecks">${sizes.map(([name, w, h], i) => `<label><input type="checkbox" name="exportRatio" value="${i}" ${i === state.d.ratio ? "checked" : ""}><b>${name}</b><small>${w} × ${h}</small></label>`).join("")}</div>
- <div class="heading">文件格式<span class="spacer"></span><div id="formats"><button class="active" data-do="format" data-k="png">PNG</button><button data-do="format" data-k="jpg">JPG</button></div></div>
- <div class="exportNotice">${state.d.hide.product ? "商品图层已隐藏。" : ""}按当前画布合成，自动适配各画幅。多张图片打包为 ZIP，JPG 透明处填白。</div>`;
-  dialog(
-    "export",
-    "导出商品图",
-    body,
-    '<div id="totals"></div><span class="spacer"></span><button class="primary" data-do="download"></button>',
-    "wide",
-  );
-  $$(".skuChecks label").forEach((el, i) => el.prepend(preview(state.d, i, 220)));
-  $$(".sizeChecks label").forEach((el, i) =>
-    el.prepend(preview({ ...state.d, ratio: i }, state.sku, 210)),
-  );
-  exportCount();
-}
-const checked = (name) => $$('input[name="' + name + '"]:checked').map((el) => +el.value);
-function exportCount() {
-  const n = checked("exportSku").length,
-    m = checked("exportRatio").length;
-  $("#totals").textContent = `${n} 个商品 × ${m} 种画幅`;
-  btn("download").innerHTML = svg("Download", 16) + `导出 ${n * m} 张`;
-  btn("download").disabled = !n || !m;
-}
-function safe(v) {
-  return v.replace(/[\\/:*?"<>|]/g, "_").slice(0, 36);
-}
-async function download() {
-  if (loading) return;
-  loading = true;
-  let skus = checked("exportSku"),
-    ratios = checked("exportRatio"),
-    ext = $("#formats .active").dataset.k,
-    files = [];
-  $$("#dialog button,#dialog input").forEach((el) => (el.disabled = true));
-  try {
-    for (let i of skus)
-      for (let ratio of ratios) {
-        let [, w, h] = sizes[ratio],
-          c = makeCanvas(w, h);
-        paint(c, { ...state.d, ratio }, i);
-        if (ext === "jpg") {
-          let ctx = c.getContext("2d");
-          ctx.globalCompositeOperation = "destination-over";
-          ctx.fillStyle = "white";
-          ctx.fillRect(0, 0, w, h);
-        }
-        let blob = await blobOf(c, ext === "jpg" ? "image/jpeg" : "image/png");
-        files.push({
-          name: `${skuId(i)}_${safe(skuName(i))}_${w}x${h}.${ext}`,
-          bytes: new Uint8Array(await blob.arrayBuffer()),
-        });
-        btn("download").textContent = "打包中 " + files.length + "/" + skus.length * ratios.length;
-      }
-    let single = files.length === 1;
-    let data = single
-      ? new Blob([files[0].bytes], { type: ext === "jpg" ? "image/jpeg" : "image/png" })
-      : zipParts(files);
-    let link = document.createElement("a");
-    link.href = URL.createObjectURL(data);
-    link.download = single ? files[0].name : safe(state.name) + "_" + files.length + "张.zip";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 45000);
-    loading = false;
-    closeDialog();
-    toast("已生成 " + files.length + " 张图片，请查看浏览器下载");
-  } catch {
-    loading = false;
-    exportDialog();
-    toast("打包失败，请减少导出数量后重试");
-  }
-}
 const actions = {
   project: rename,
   rename: () => {
@@ -849,7 +782,7 @@ const actions = {
   device,
   queue: queueDialog,
   job: (el) => jobAction(el.dataset.k, el.dataset.id),
-  close: closeDialog,
+  close: () => (modal === "refine" ? showProofs() : modal === "note" ? library() : closeDialog()),
   sku: (_, i) => {
     state.sku = i;
     compare = false;
@@ -944,6 +877,14 @@ const actions = {
     toast("已保存为 V" + v.id);
   },
   export: exportDialog,
+  refine,
+  library,
+  newNote: () => noteForm(),
+  pair: () => {
+    $$(".sizeChecks input").forEach((el, i) => (el.checked = i < 2));
+    exportCount();
+  },
+  backProof: () => showProofs(),
   allSku: () => {
     let els = $$(".skuChecks input"),
       v = !els.every((el) => el.checked);
@@ -951,7 +892,9 @@ const actions = {
     exportCount();
   },
   format: (el) => {
-    $$("#formats button").forEach((b) => b.classList.toggle("active", b === el));
+    plan.format = el.dataset.k;
+    $$("#formats button").forEach((b) => b.setAttribute("aria-pressed", b === el));
+    exportCount();
   },
   download,
 };
@@ -1000,7 +943,7 @@ async function init() {
   save();
   new ResizeObserver(position).observe($("#view"));
   document.addEventListener("click", (e) => {
-    if (e.target === $("#shade")) return closeDialog();
+    if (e.target === $("#shade")) return actions.close();
     let el = e.target.closest("button[data-do]");
     if (el && !el.disabled) actions[el.dataset.do]?.(el, +el.dataset.i);
   });
@@ -1010,7 +953,7 @@ async function init() {
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (modal) closeDialog();
+      if (modal) actions.close();
       else {
         compare = false;
         tool = "pointer";

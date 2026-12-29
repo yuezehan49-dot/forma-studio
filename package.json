@@ -1,6 +1,6 @@
 {
   "name": "forma-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Offline canvas editor for multi-SKU product images and batch exports",
   "license": "MIT",

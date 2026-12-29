@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
-<title>Forma Studio · 商品场景工作台</title>
+<title>Forma Studio · 商品场景工作台 1.1</title>
 <style>%%%style%%%</style>
 </head>
 <body>
@@ -14,6 +14,7 @@
   <button data-do="project" class="project"><span id="project"></span><i data-icon="ChevronDown"></i></button>
   <span id="saved"></span>
   <div class="spacer"></div>
+  <button class="headerButton" data-do="library" title="本地资料库" aria-label="本地资料库"><i data-icon="FolderOpen"></i><span>资料库</span></button>
   <button class="headerButton" data-do="queue" title="任务队列"><i data-icon="ListTodo"></i><span>任务队列</span><strong id="taskCount" hidden></strong></button>
   <button class="dark" data-do="export"><i data-icon="Download"></i>导出</button>
 </header>
@@ -72,7 +73,7 @@
       <button class="primary" data-do="generate"><i data-icon="Sparkles"></i>生成场景</button>
       <button data-do="help" id="demoNote"><i data-icon="Info"></i>本地演示 · 使用预置素材模拟生成</button>
     </div>
-    <div id="editFooter" hidden><button class="dark" data-do="snapshot"><i data-icon="SquarePlus"></i>存为新版本</button><div class="smallNote">构图调整对所有 SKU 生效</div></div>
+    <div id="editFooter" hidden><button class="dark" data-do="snapshot"><i data-icon="SquarePlus"></i>存为新版本</button><div class="smallNote">共享构图 · 导出时可单张微调</div></div>
   </aside>
 </main>
 <div id="shade" hidden><section role="dialog" aria-modal="true" id="dialog"></section></div>
@@ -83,6 +84,9 @@
 <script>
 const icons=%%%icons%%%, productsSrc="%%%products%%%",sceneSrc="%%%scenes%%%";
 %%%zip%%%
+%%%workflows%%%
+%%%proof%%%
+%%%library%%%
 %%%app%%%
 </script>
 </body>
